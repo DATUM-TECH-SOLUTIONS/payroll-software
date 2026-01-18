@@ -332,22 +332,6 @@ function SidebarBtn({ active, icon: Icon, label, onClick }: any) {
   );
 }
 
-function SidebarBtn({ active, icon: Icon, label, onClick }: any) {
-  return (
-    <button 
-      onClick={onClick}
-      className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 group ${
-        active 
-          ? 'bg-blue-600 text-white shadow-2xl shadow-blue-200' 
-          : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900 font-bold'
-      }`}
-    >
-      <Icon className={`w-5 h-5 transition-transform group-hover:scale-110 ${active ? 'text-white' : 'text-slate-300'}`} />
-      <span className={`text-sm tracking-tight ${active ? 'font-black' : 'font-bold'}`}>{label}</span>
-    </button>
-  );
-}
-
 function StatCard({ label, value, icon: Icon, color, trend }: any) {
   const themes: any = {
     blue: 'bg-blue-600 text-white shadow-blue-100',
