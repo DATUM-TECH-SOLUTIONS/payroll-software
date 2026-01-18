@@ -1,31 +1,32 @@
-# Factory Payroll Application - Demo Setup
+# FactoryPro Payroll Demo
 
-This project is a high-fidelity mockup built for factory owners. It demonstrates a complete payroll lifecycle managed by Admin and viewable by Employees.
+This is a **Frontend-Only Demo** built specifically for a factory owner presentation. It uses a robust mock architecture that simulates a real backend environment.
 
-## Deployment Instructions
+## 🔑 Demo Credentials
 
-### Frontend (React + Vite)
-1. **Repository**: Push the `client/` directory to GitHub.
-2. **Platform**: Link to [Vercel](https://vercel.com).
-3. **Build Settings**:
-   - Framework Preset: Vite
-   - Root Directory: `client`
-   - Build Command: `npm run build`
-   - Output Directory: `dist`
+### 1. Admin Console
+- **Email**: `admin@factory.com`
+- **Password**: `admin123`
+- **Features**: Visual dashboard, worker registry, biometric sync UI, payroll generation.
 
-### Backend (Node.js + Express) - Roadmap
-To move this from a mockup to a production app:
-1. Initialize a Node.js project.
-2. Setup PostgreSQL on a service like [Render](https://render.com) or [Neon](https://neon.tech).
-3. Use the provided SQL schema to create tables.
-4. Implement the REST API endpoints using Express and Prisma/Sequelize.
+### 2. Employee Portal
+- **Worker ID**: `EMP001`
+- **Password**: `password123` (default for all demo staff)
+- **Features**: Personal profile, factory deployment details, monthly salary statements.
 
-## Demo Credentials
-- **Admin**: Enter `admin` in the employee code field on the Login page (Role: Admin).
-- **Employee**: Enter `EMP001` (Role: Employee).
+## 🏗 System Architecture
 
-## Project Features
-- **Hourly/Daily/Monthly Basis**: Distinct calculation logic for different worker types.
-- **Biometric Ready**: UI designed to integrate with face-recognition systems.
-- **Multi-Outlet Support**: Dashboard filtering by factory location.
-- **Visual Analytics**: Interactive Recharts for payroll cost analysis.
+The project is built using a **Service-Based Architecture** to ensure it's "Future-Ready":
+
+1.  **`client/src/mock/data.ts`**: Centralized source of truth for the demo.
+2.  **`client/src/services/api.ts`**: Fake API services that return Promises. 
+    - *To connect to a real backend, simply replace the logic in this file with `axios` or `fetch` calls. No UI changes required.*
+3.  **`client/src/lib/store.ts`**: Global state management using Zustand, decoupled from the data source.
+
+## 🛠 Tech Stack
+- **React + Vite**
+- **Tailwind CSS** (v4)
+- **Framer Motion** (Micro-interactions)
+- **Recharts** (Data Visualization)
+- **Lucide React** (Icons)
+- **Zustand** (State Management)

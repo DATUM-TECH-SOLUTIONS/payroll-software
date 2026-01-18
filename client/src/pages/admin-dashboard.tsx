@@ -1,132 +1,108 @@
-import { useState } from 'react';
-import { useLocation } from 'wouter';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
-  LayoutDashboard, Users, Calendar, DollarSign, MapPin, 
-  BarChart3, PieChart, ArrowUpRight, Plus, Upload, FileText,
-  LogOut, Settings, Factory, Activity, ChevronRight
+  Users, Calendar, DollarSign, TrendingUp, MapPin, 
+  Download, Upload, FileText, LayoutDashboard, LogOut, Menu, X, Factory, Activity, ChevronRight, Plus
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAppStore } from '@/lib/store';
+import { useLocation } from 'wouter';
 import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
-  LineChart, Line, AreaChart, Area, Cell, PieChart as RePieChart, Pie
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell 
 } from 'recharts';
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'];
 
 export default function AdminDashboard() {
-  const { employees, payroll, outlets, departments, logout } = useAppStore();
+  const { user, summary, employees, fetchDashboardData, logout } = useAppStore();
   const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState('overview');
 
-  const monthlyCostData = [
-    { name: 'Jul', cost: 420000 },
-    { name: 'Aug', cost: 450000 },
-    { name: 'Sep', cost: 480000 },
-    { name: 'Oct', cost: 440000 },
-    { name: 'Nov', cost: 510000 },
-    { name: 'Dec', cost: 550000 },
-  ];
+  useEffect(() => {
+    if (!user || user.role !== 'admin') {
+      navigate('/');
+    } else {
+      fetchDashboardData();
+    }
+  }, [user]);
 
-  const typeData = [
-    { name: 'Monthly', value: employees.filter(e => e.salary_type === 'MONTHLY').length },
-    { name: 'Daily', value: employees.filter(e => e.salary_type === 'DAILY').length },
-    { name: 'Hourly', value: employees.filter(e => e.salary_type === 'HOURLY').length },
-  ];
-
-  const totalMonthlyCost = payroll.reduce((acc, curr) => acc + curr.gross_salary, 0);
+  if (!summary) return <div className="h-screen flex items-center justify-center font-bold text-slate-400 animate-pulse">Initializing Factory Console...</div>;
 
   return (
     <div className="flex min-h-screen bg-[#F8FAFC]">
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-slate-200 hidden lg:flex flex-col">
-        <div className="p-6 border-b border-slate-100 flex items-center gap-3">
+      <aside className="w-72 bg-white border-r border-slate-200 hidden lg:flex flex-col">
+        <div className="p-8 flex items-center gap-4">
           <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200">
             <Factory className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900 leading-tight">FactoryPro</h1>
-            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">Payroll Systems</p>
+            <h1 className="text-xl font-black text-slate-900 tracking-tight">FactoryPro</h1>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Enterprise Console</p>
           </div>
         </div>
-        
-        <nav className="flex-1 p-4 space-y-1">
-          <SidebarLink active={activeTab === 'overview'} onClick={() => setActiveTab('overview')} icon={LayoutDashboard} label="Dashboard" />
-          <SidebarLink active={activeTab === 'employees'} onClick={() => setActiveTab('employees')} icon={Users} label="Employees" />
-          <SidebarLink active={activeTab === 'payroll'} onClick={() => setActiveTab('payroll')} icon={DollarSign} label="Payroll" />
-          <SidebarLink active={activeTab === 'attendance'} onClick={() => setActiveTab('attendance')} icon={Activity} label="Biometrics" />
-          <div className="pt-4 pb-2 px-3">
+
+        <nav className="flex-1 px-4 space-y-1">
+          <SidebarBtn active={activeTab === 'overview'} onClick={() => setActiveTab('overview')} icon={LayoutDashboard} label="Operations Control" />
+          <SidebarBtn active={activeTab === 'employees'} onClick={() => setActiveTab('employees')} icon={Users} label="Worker Registry" />
+          <SidebarBtn active={activeTab === 'payroll'} onClick={() => setActiveTab('payroll')} icon={DollarSign} label="Payroll History" />
+          <SidebarBtn active={activeTab === 'biometrics'} onClick={() => setActiveTab('biometrics')} icon={Activity} label="Face Bio Logs" />
+          <div className="pt-8 pb-2 px-4">
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Configuration</p>
           </div>
-          <SidebarLink active={activeTab === 'outlets'} onClick={() => setActiveTab('outlets')} icon={MapPin} label="Outlets" />
-          <SidebarLink active={activeTab === 'settings'} onClick={() => setActiveTab('settings')} icon={Settings} label="Settings" />
+          <SidebarBtn active={activeTab === 'outlets'} onClick={() => setActiveTab('outlets')} icon={MapPin} label="Factory Units" />
         </nav>
 
-        <div className="p-4 border-t border-slate-100">
-          <button 
-            onClick={() => { logout(); navigate('/'); }}
-            className="w-full flex items-center gap-3 px-3 py-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
-          >
-            <LogOut className="w-5 h-5" />
-            <span className="font-medium text-sm">Sign Out</span>
+        <div className="p-6 border-t border-slate-100">
+          <button onClick={() => { logout(); navigate('/'); }} className="w-full flex items-center gap-3 px-4 py-3 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-2xl transition-all font-bold text-sm">
+            <LogOut className="w-5 h-5" /> Sign Out
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto h-screen">
-        <header className="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 px-8 flex items-center justify-between sticky top-0 z-10">
-          <h2 className="text-lg font-bold text-slate-800 capitalize">{activeTab}</h2>
-          <div className="flex items-center gap-4">
-            <div className="flex flex-col items-end">
-              <p className="text-sm font-bold text-slate-900">Admin Panel</p>
-              <p className="text-[10px] text-green-600 font-bold uppercase tracking-tighter flex items-center gap-1">
-                <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" /> Live Server
+      <main className="flex-1 overflow-y-auto">
+        <header className="h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 px-10 flex items-center justify-between sticky top-0 z-20">
+          <h2 className="text-xl font-black text-slate-900 capitalize tracking-tight">{activeTab.replace('-', ' ')}</h2>
+          <div className="flex items-center gap-6">
+            <div className="text-right">
+              <p className="text-sm font-black text-slate-900">{user?.name}</p>
+              <p className="text-[10px] font-bold text-green-600 uppercase tracking-widest flex items-center justify-end gap-1">
+                <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" /> Live Systems
               </p>
             </div>
-            <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center">
-              <Users className="w-4 h-4 text-slate-500" />
+            <div className="w-10 h-10 rounded-full bg-slate-100 border-2 border-white shadow-sm flex items-center justify-center">
+              <User className="w-5 h-5 text-slate-400" />
             </div>
           </div>
         </header>
 
-        <div className="p-8">
+        <div className="p-10 space-y-10">
           {activeTab === 'overview' && (
-            <div className="space-y-8">
+            <>
               {/* Stats Bar */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <StatCard label="Monthly Payroll" value={`₹${totalMonthlyCost.toLocaleString()}`} icon={DollarSign} trend="+12.5%" color="blue" />
-                <StatCard label="Total Staff" value={employees.length} icon={Users} trend="+2 new" color="indigo" />
-                <StatCard label="Daily Cost" value="₹18,400" icon={Activity} trend="-2%" color="emerald" />
-                <StatCard label="Active Outlets" value={outlets.length} icon={MapPin} color="amber" />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <StatCard label="Monthly Payroll" value={`₹${summary.monthlyCost.toLocaleString()}`} icon={DollarSign} color="blue" trend="+14% vs LY" />
+                <StatCard label="Total Staff" value={summary.totalEmployees} icon={Users} color="indigo" trend="4 Units Active" />
+                <StatCard label="Daily Burn" value={`₹${summary.dailyCost.toLocaleString()}`} icon={Activity} color="emerald" trend="-2% vs PM" />
+                <StatCard label="Annual Est." value={`₹${(summary.yearlyCost/1000000).toFixed(1)}M`} icon={TrendingUp} color="amber" />
               </div>
 
-              {/* Charts Section */}
+              {/* Charts */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <Card className="lg:col-span-2 border-none shadow-sm ring-1 ring-slate-200">
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <Card className="lg:col-span-2 border-none shadow-sm ring-1 ring-slate-200 rounded-[2rem] overflow-hidden">
+                  <CardHeader className="p-8 flex flex-row items-center justify-between">
                     <div>
-                      <CardTitle className="text-base font-bold">Salary Cost Analysis</CardTitle>
-                      <CardDescription>Visual breakdown of monthly expenditures</CardDescription>
+                      <CardTitle className="text-lg font-black text-slate-900">Cost Analysis</CardTitle>
+                      <CardDescription className="text-xs font-bold uppercase tracking-widest text-slate-400">Monthly Expenditure Tracking</CardDescription>
                     </div>
-                    <Select defaultValue="6months">
-                      <SelectTrigger className="w-[130px] h-8 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="6months">Last 6 Months</SelectItem>
-                        <SelectItem value="year">Full Year</SelectItem>
-                      </SelectContent>
-                    </Select>
                   </CardHeader>
-                  <CardContent className="h-[300px] pt-4">
+                  <CardContent className="h-[350px] px-8 pb-8">
                     <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={monthlyCostData}>
+                      <AreaChart data={summary.deptCost}>
                         <defs>
                           <linearGradient id="colorCost" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor="#2563eb" stopOpacity={0.1}/>
@@ -134,42 +110,36 @@ export default function AdminDashboard() {
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 12, fill: '#94a3b8'}} />
-                        <YAxis axisLine={false} tickLine={false} tick={{fontSize: 12, fill: '#94a3b8'}} tickFormatter={(v) => `₹${v/1000}k`} />
-                        <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} />
-                        <Area type="monotone" dataKey="cost" stroke="#2563eb" strokeWidth={3} fillOpacity={1} fill="url(#colorCost)" />
+                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 12, fontWeight: 700, fill: '#94a3b8'}} dy={10} />
+                        <YAxis axisLine={false} tickLine={false} tick={{fontSize: 12, fontWeight: 700, fill: '#94a3b8'}} tickFormatter={v => `₹${v/1000}k`} />
+                        <Tooltip contentStyle={{ borderRadius: '20px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)' }} />
+                        <Area type="monotone" dataKey="cost" stroke="#2563eb" strokeWidth={4} fillOpacity={1} fill="url(#colorCost)" />
                       </AreaChart>
                     </ResponsiveContainer>
                   </CardContent>
                 </Card>
 
-                <Card className="border-none shadow-sm ring-1 ring-slate-200">
-                  <CardHeader>
-                    <CardTitle className="text-base font-bold">Employee Composition</CardTitle>
-                    <CardDescription>By salary payment type</CardDescription>
+                <Card className="border-none shadow-sm ring-1 ring-slate-200 rounded-[2rem]">
+                  <CardHeader className="p-8">
+                    <CardTitle className="text-lg font-black text-slate-900">Workforce</CardTitle>
+                    <CardDescription className="text-xs font-bold uppercase tracking-widest text-slate-400">Employee Type Split</CardDescription>
                   </CardHeader>
-                  <CardContent className="h-[300px] flex flex-col items-center justify-center">
+                  <CardContent className="h-[350px] flex flex-col items-center justify-center p-8">
                     <ResponsiveContainer width="100%" height="200px">
-                      <RePieChart>
-                        <Pie
-                          data={typeData}
-                          innerRadius={60}
-                          outerRadius={80}
-                          paddingAngle={5}
-                          dataKey="value"
-                        >
-                          {typeData.map((entry, index) => (
+                      <PieChart>
+                        <Pie data={summary.staffByType} innerRadius={65} outerRadius={90} paddingAngle={8} dataKey="value">
+                          {summary.staffByType.map((entry: any, index: number) => (
                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                           ))}
                         </Pie>
                         <Tooltip />
-                      </RePieChart>
+                      </PieChart>
                     </ResponsiveContainer>
-                    <div className="w-full mt-4 grid grid-cols-3 gap-2">
-                      {typeData.map((d, i) => (
+                    <div className="w-full mt-10 grid grid-cols-3 gap-4">
+                      {summary.staffByType.map((d: any, i: number) => (
                         <div key={i} className="text-center">
-                          <p className="text-[10px] font-bold text-slate-400 uppercase">{d.name}</p>
-                          <p className="text-lg font-bold" style={{ color: COLORS[i] }}>{d.value}</p>
+                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{d.name}</p>
+                          <p className="text-2xl font-black" style={{ color: COLORS[i] }}>{d.value}</p>
                         </div>
                       ))}
                     </div>
@@ -177,70 +147,64 @@ export default function AdminDashboard() {
                 </Card>
               </div>
 
-              {/* Quick Actions */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <ActionCard title="Generate Payroll" desc="Run monthly salary calculations" icon={DollarSign} onClick={() => setActiveTab('payroll')} color="blue" />
-                <ActionCard title="Sync Attendance" desc="Pull from face-recognition DB" icon={Activity} color="emerald" />
-                <ActionCard title="Import CSV" desc="Upload bulk attendance data" icon={Upload} color="amber" />
+              {/* Actions */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <ActionCard title="Generate Monthly Payroll" desc="Initiate bulk salary calculations" icon={DollarSign} color="blue" />
+                <ActionCard title="Biometric Face-Sync" desc="Pull attendance from cloud DB" icon={Activity} color="emerald" />
+                <ActionCard title="Export HR Audit" desc="Generate compliance reports" icon={FileText} color="amber" />
               </div>
-            </div>
+            </>
           )}
 
           {activeTab === 'employees' && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between px-2">
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900">Staff Registry</h3>
-                  <p className="text-sm text-slate-500">Manage all factory employees and salary types</p>
+                  <h3 className="text-2xl font-black text-slate-900 tracking-tight">Worker Registry</h3>
+                  <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">Active Staff Profiles</p>
                 </div>
-                <Button className="gap-2 bg-blue-600 hover:bg-blue-700 h-10 shadow-lg shadow-blue-100">
-                  <Plus className="w-4 h-4" /> Add New Employee
+                <Button className="h-14 px-8 bg-blue-600 hover:bg-blue-700 rounded-2xl font-black shadow-xl shadow-blue-200 gap-3">
+                  <Plus className="w-5 h-5" /> Onboard Worker
                 </Button>
               </div>
 
-              <Card className="border-none shadow-sm ring-1 ring-slate-200 overflow-hidden">
+              <Card className="border-none shadow-sm ring-1 ring-slate-200 rounded-[2rem] overflow-hidden">
                 <Table>
-                  <TableHeader className="bg-slate-50">
-                    <TableRow>
-                      <TableHead className="font-bold text-slate-700">Employee Code</TableHead>
-                      <TableHead className="font-bold text-slate-700">Full Name</TableHead>
-                      <TableHead className="font-bold text-slate-700">Type</TableHead>
-                      <TableHead className="font-bold text-slate-700">Dept & Position</TableHead>
-                      <TableHead className="font-bold text-slate-700">Outlet</TableHead>
-                      <TableHead className="text-right font-bold text-slate-700">Actions</TableHead>
+                  <TableHeader className="bg-slate-50/50">
+                    <TableRow className="h-16">
+                      <TableHead className="font-black text-slate-900 pl-8">Code</TableHead>
+                      <TableHead className="font-black text-slate-900">Worker Detail</TableHead>
+                      <TableHead className="font-black text-slate-900">Type</TableHead>
+                      <TableHead className="font-black text-slate-900">Deployment</TableHead>
+                      <TableHead className="text-right font-black text-slate-900 pr-8">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {employees.map((emp) => (
-                      <TableRow key={emp.id} className="hover:bg-slate-50/50">
-                        <TableCell className="font-mono text-xs font-bold text-blue-600">{emp.employee_code}</TableCell>
-                        <TableCell>
-                          <div className="font-medium text-slate-900">{emp.name}</div>
-                          <div className="text-[10px] text-slate-400 font-medium">{emp.email}</div>
+                      <TableRow key={emp.id} className="h-24 hover:bg-slate-50/50 transition-colors">
+                        <TableCell className="pl-8">
+                          <Badge variant="outline" className="font-black text-blue-600 border-blue-100 bg-blue-50/50 px-3 py-1 rounded-lg">{emp.employee_code}</Badge>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className={`capitalize rounded-full px-3 py-0 h-5 text-[10px] font-bold ${
-                            emp.salary_type === 'MONTHLY' ? 'border-blue-200 text-blue-700 bg-blue-50' :
-                            emp.salary_type === 'DAILY' ? 'border-emerald-200 text-emerald-700 bg-emerald-50' :
-                            'border-amber-200 text-amber-700 bg-amber-50'
+                          <div className="font-black text-slate-900">{emp.name}</div>
+                          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">{emp.position}</div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={`rounded-lg px-3 py-1 text-[10px] font-black uppercase tracking-widest ${
+                            emp.salary_type === 'MONTHLY' ? 'bg-blue-100 text-blue-700' :
+                            emp.salary_type === 'DAILY' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
                           }`}>
                             {emp.salary_type}
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <div className="text-sm font-medium text-slate-700">{emp.position}</div>
-                          <div className="text-[10px] text-slate-400 font-bold uppercase">{emp.department}</div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                            <MapPin className="w-3 h-3 text-slate-400" />
-                            {emp.location}
+                          <div className="flex items-center gap-2 text-xs font-bold text-slate-600 uppercase tracking-widest">
+                            <MapPin className="w-3.5 h-3.5 text-slate-300" /> {emp.outlet}
                           </div>
+                          <div className="text-[10px] font-bold text-slate-400 mt-1">{emp.department}</div>
                         </TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-full">
-                            <Settings className="w-4 h-4" />
-                          </Button>
+                        <TableCell className="text-right pr-8">
+                          <Button variant="ghost" size="icon" className="rounded-xl hover:bg-white hover:shadow-md"><ChevronRight className="w-5 h-5" /></Button>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -255,73 +219,69 @@ export default function AdminDashboard() {
   );
 }
 
-function SidebarLink({ active, icon: Icon, label, onClick }: any) {
+function SidebarBtn({ active, icon: Icon, label, onClick }: any) {
   return (
     <button 
       onClick={onClick}
-      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group ${
+      className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 group ${
         active 
-          ? 'bg-blue-600 text-white shadow-lg shadow-blue-100' 
-          : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+          ? 'bg-blue-600 text-white shadow-2xl shadow-blue-200' 
+          : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900 font-bold'
       }`}
     >
-      <Icon className={`w-5 h-5 ${active ? 'text-white' : 'text-slate-400 group-hover:text-slate-600'}`} />
-      <span className="font-bold text-sm">{label}</span>
-      {active && <ChevronRight className="w-4 h-4 ml-auto opacity-50" />}
+      <Icon className={`w-5 h-5 transition-transform group-hover:scale-110 ${active ? 'text-white' : 'text-slate-300'}`} />
+      <span className={`text-sm tracking-tight ${active ? 'font-black' : 'font-bold'}`}>{label}</span>
     </button>
   );
 }
 
-function StatCard({ label, value, icon: Icon, trend, color }: any) {
-  const colors: any = {
-    blue: 'text-blue-600 bg-blue-50',
-    indigo: 'text-indigo-600 bg-indigo-50',
-    emerald: 'text-emerald-600 bg-emerald-50',
-    amber: 'text-amber-600 bg-amber-50'
+function StatCard({ label, value, icon: Icon, color, trend }: any) {
+  const themes: any = {
+    blue: 'bg-blue-600 text-white shadow-blue-100',
+    indigo: 'bg-white text-indigo-600 ring-slate-200',
+    emerald: 'bg-white text-emerald-600 ring-slate-200',
+    amber: 'bg-white text-amber-600 ring-slate-200'
   };
 
   return (
-    <Card className="border-none shadow-sm ring-1 ring-slate-200">
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className={`p-2 rounded-lg ${colors[color]}`}>
-            <Icon className="w-5 h-5" />
+    <Card className={`border-none shadow-sm ring-1 rounded-[2rem] overflow-hidden ${themes[color]}`}>
+      <CardContent className="p-8">
+        <div className="flex items-center justify-between mb-6">
+          <div className={`p-3 rounded-xl ${color === 'blue' ? 'bg-white/20' : 'bg-slate-50'}`}>
+            <Icon className="w-6 h-6" />
           </div>
-          {trend && (
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-              trend.startsWith('+') ? 'text-emerald-700 bg-emerald-50' : 'text-red-700 bg-red-50'
-            }`}>
-              {trend}
-            </span>
-          )}
+          <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${
+            color === 'blue' ? 'bg-white/20 text-white' : 'bg-green-50 text-green-700'
+          }`}>
+            {trend}
+          </span>
         </div>
-        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{label}</p>
-        <h3 className="text-2xl font-black text-slate-900 mt-1">{value}</h3>
+        <p className={`text-[10px] font-black uppercase tracking-widest mb-1 ${color === 'blue' ? 'text-white/60' : 'text-slate-400'}`}>{label}</p>
+        <h3 className={`text-3xl font-black tracking-tighter ${color === 'blue' ? 'text-white' : 'text-slate-900'}`}>{value}</h3>
       </CardContent>
     </Card>
   );
 }
 
-function ActionCard({ title, desc, icon: Icon, color, onClick }: any) {
-  const colors: any = {
-    blue: 'hover:border-blue-200 hover:bg-blue-50/50 group-hover:bg-blue-600 group-hover:text-white',
-    emerald: 'hover:border-emerald-200 hover:bg-emerald-50/50 group-hover:bg-emerald-600 group-hover:text-white',
-    amber: 'hover:border-amber-200 hover:bg-amber-50/50 group-hover:bg-amber-600 group-hover:text-white'
+function ActionCard({ title, desc, icon: Icon, color }: any) {
+  const styles: any = {
+    blue: 'hover:ring-blue-500/30 hover:bg-blue-50/50',
+    emerald: 'hover:ring-emerald-500/30 hover:bg-emerald-50/50',
+    amber: 'hover:ring-amber-500/30 hover:bg-amber-50/50'
   };
-
-  const iconColors: any = {
+  const iconStyles: any = {
     blue: 'bg-blue-50 text-blue-600',
     emerald: 'bg-emerald-50 text-emerald-600',
     amber: 'bg-amber-50 text-amber-600'
   };
 
   return (
-    <button onClick={onClick} className={`group text-left p-6 rounded-2xl border border-slate-200 transition-all ${colors[color]}`}>
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-all ${iconColors[color]}`}>
-        <Icon className="w-6 h-6" />
+    <button className={`p-8 rounded-[2rem] bg-white ring-1 ring-slate-200 text-left transition-all group ${styles[color]}`}>
+      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-transform group-hover:scale-110 ${iconStyles[color]}`}>
+        <Icon className="w-7 h-7" />
       </div>
-      <h4 className="font-bold text-slate-900 group-hover:text-inherit">{title}</h4>
-      <p className="text-sm text-slate-500 mt-1 group-hover:text-inherit/80">{desc}</p>
+      <h4 className="text-lg font-black text-slate-900 tracking-tight">{title}</h4>
+      <p className="text-sm font-bold text-slate-400 leading-relaxed mt-2">{desc}</p>
     </button>
   );
 }

@@ -1,0 +1,165 @@
+You are a senior frontend engineer.
+
+We already have a Payroll Application project structure.
+Now MODIFY / REBUILD it to work as a FULL FRONTEND‑ONLY DEMO.
+
+IMPORTANT:
+- NO backend
+- NO database
+- NO API calls
+- Everything must work using MOCK DATA stored inside frontend code
+- The UI and flows must look REAL and COMPLETE
+
+This is for DEMO PURPOSE to show a FACTORY OWNER.
+
+========================
+CORE IDEA
+========================
+Pretend that:
+- Backend exists
+- Database exists
+- Face recognition attendance system exists
+
+But for demo:
+- All data is stored in frontend as mock JSON
+- All actions (login, generate payslip, dashboard stats) work using local state
+
+========================
+TECH STACK
+========================
+- React
+- Vite
+- Tailwind CSS
+- Chart.js or Recharts
+- React Router
+- Context API or simple state management
+- Must run with: npm install && npm run dev
+- Must be deployable on Vercel
+
+========================
+ROLES
+========================
+1) Admin
+2) Employee
+
+Use SIMPLE DEMO LOGIN:
+- Admin login:
+  email: admin@factory.com
+  password: admin123
+
+- Employee login:
+  employee ID + password
+  (use demo credentials from mock data)
+
+========================
+EMPLOYEE TYPES
+========================
+ONLY these 3 types:
+- HOURLY
+- DAILY
+- MONTHLY
+
+ALL salaries generated MONTHLY.
+NO annual salary concept.
+
+========================
+MOCK DATA (VERY IMPORTANT)
+========================
+Create mock data files inside frontend:
+
+/src/mock/
+- users.js
+- employees.js
+- attendance.js
+- payroll.js
+- departments.js
+- positions.js
+- outlets.js
+
+Include:
+- 1 Admin
+- At least 10 employees
+- Mix of hourly, daily, monthly
+- 3 departments
+- 2 factory outlets
+- Attendance data for 1 full month
+- Generated payroll records
+
+Attendance must LOOK like it came from a face-recognition system.
+
+========================
+ADMIN FEATURES (FULLY WORKING UI)
+========================
+Admin Dashboard must be VISUAL (NOT STATIC TEXT).
+
+Admin can:
+- Login
+- View dashboard summary cards:
+  - Total employees
+  - Total salary this month
+  - Daily salary cost
+  - Monthly salary cost
+  - Yearly salary cost
+- Charts:
+  - Salary by department
+  - Employee count by type
+- View employee list
+- View departments, positions, outlets
+- Click "Generate Payroll" (simulate calculation using mock data)
+- View generated payroll table
+
+All actions should update local state to feel REAL.
+
+========================
+EMPLOYEE FEATURES
+========================
+Employee can:
+- Login
+- View profile details
+- View department, position, outlet
+- View monthly payslip
+- Download payslip (can be JSON or simple printable UI)
+
+========================
+ARCHITECTURE REQUIREMENTS
+========================
+- Clear separation of:
+  - pages/
+  - components/
+  - mock/
+  - utils/
+- Create fake services:
+  - authService.js
+  - payrollService.js
+  These should read from mock data instead of APIs
+
+========================
+FUTURE‑READY REQUIREMENT
+========================
+IMPORTANT:
+Design code so that later:
+- mock services can be replaced with real API calls
+- UI does NOT need to be rewritten
+
+Example:
+Instead of calling mock data directly in components,
+call functions like:
+  loginUser()
+  getDashboardSummary()
+  generatePayroll()
+
+========================
+DELIVERABLE
+========================
+- Fully working frontend demo
+- Clean UI
+- Realistic data
+- Professional factory payroll look
+- README explaining:
+  - Demo credentials
+  - How to run locally
+  - How this can later connect to backend
+
+DO NOT add backend code.
+DO NOT add database code.
+ONLY frontend demo logic.
