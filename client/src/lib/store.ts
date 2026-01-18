@@ -1,186 +1,121 @@
 import { create } from 'zustand';
 
-export type SalaryBasis = 'Hourly' | 'Daily' | 'Monthly';
+export type SalaryBasis = 'HOURLY' | 'DAILY' | 'MONTHLY';
 
 export interface Employee {
   id: string;
+  employee_code: string;
   name: string;
   email: string;
   department: string;
   position: string;
-  joiningDate: string;
-  salaryBasis: SalaryBasis;
-  rate: number; // Rate based on salaryBasis (hourly rate, daily rate, or monthly basic)
   location: string;
-  password: string;
+  salary_type: SalaryBasis;
+  hourly_rate?: number;
+  daily_rate?: number;
+  monthly_salary?: number;
+  joiningDate: string;
 }
 
 export interface AttendanceRecord {
-  employeeId: string;
-  month: string;
-  year: number;
-  daysPresent: number;
-  hoursWorked?: number; // For hourly employees
-  daysAbsent: number;
-  daysLeave: number;
-  totalWorkingDays: number;
-}
-
-export interface Payslip {
   id: string;
-  employeeId: string;
-  month: string;
-  year: number;
-  generatedDate: string;
-  basis: SalaryBasis;
-  rate: number;
-  daysPresent: number;
-  hoursWorked?: number;
-  grossSalary: number;
-  deductions: number;
-  netSalary: number;
-  status: 'generated' | 'downloaded';
+  employee_id: string;
+  date: string;
+  check_in_time: string;
+  check_out_time: string;
+  hours_worked: number;
+  source: 'FACE_RECOGNITION' | 'CSV' | 'MANUAL';
 }
 
-export interface AuthState {
-  isAuthenticated: boolean;
-  role: 'admin' | 'employee' | null;
-  userId: string | null;
+export interface PayrollRecord {
+  id: string;
+  employee_id: string;
+  month: string;
+  year: number;
+  total_hours: number;
+  total_days: number;
+  gross_salary: number;
+  generated_at: string;
+  status: 'generated' | 'paid';
 }
 
 interface AppState {
-  auth: AuthState;
+  user: { role: 'admin' | 'employee'; id: string } | null;
   employees: Employee[];
   attendance: AttendanceRecord[];
-  payslips: Payslip[];
+  payroll: PayrollRecord[];
+  outlets: { id: string, name: string, location: string }[];
+  departments: { id: string, name: string }[];
+  positions: { id: string, title: string, department_id: string }[];
   
-  login: (role: 'admin' | 'employee', userId: string, password: string) => boolean;
+  login: (role: 'admin' | 'employee', code: string) => boolean;
   logout: () => void;
-  addEmployee: (employee: Omit<Employee, 'id' | 'password'>) => void;
-  uploadAttendance: (records: AttendanceRecord[]) => void;
-  generatePayslips: (month: string, year: number) => number;
-  getEmployeePayslips: (employeeId: string) => Payslip[];
-  getEmployeeById: (id: string) => Employee | undefined;
-  markPayslipDownloaded: (payslipId: string) => void;
+  addEmployee: (emp: Omit<Employee, 'id'>) => void;
+  generatePayroll: (month: string, year: number) => void;
 }
 
-const sampleEmployees: Employee[] = [
-  {
-    id: 'EMP101',
-    name: 'Rajesh Kumar',
-    email: 'rajesh.k@factory.com',
-    department: 'Production',
-    position: 'Floor Supervisor',
-    joiningDate: '2022-03-15',
-    salaryBasis: 'Monthly',
-    rate: 25000,
-    location: 'Unit A - Mumbai',
-    password: 'rajesh123',
-  },
-  {
-    id: 'EMP102',
-    name: 'Suresh Patil',
-    email: 'suresh.p@factory.com',
-    department: 'Maintenance',
-    position: 'Lead Technician',
-    joiningDate: '2021-08-20',
-    salaryBasis: 'Daily',
-    rate: 800,
-    location: 'Unit B - Pune',
-    password: 'suresh123',
-  },
-  {
-    id: 'EMP103',
-    name: 'Amit Sharma',
-    email: 'amit.s@factory.com',
-    department: 'Logistics',
-    position: 'Forklift Operator',
-    joiningDate: '2023-01-10',
-    salaryBasis: 'Hourly',
-    rate: 150,
-    location: 'Unit A - Mumbai',
-    password: 'amit123',
-  },
-];
-
 export const useAppStore = create<AppState>((set, get) => ({
-  auth: { isAuthenticated: false, role: null, userId: null },
-  employees: sampleEmployees,
+  user: null,
+  outlets: [
+    { id: 'O1', name: 'Main Factory', location: 'Industrial Area A' },
+    { id: 'O2', name: 'West Outlet', location: 'District B' }
+  ],
+  departments: [
+    { id: 'D1', name: 'Production' },
+    { id: 'D2', name: 'Maintenance' },
+    { id: 'D3', name: 'Logistics' }
+  ],
+  positions: [
+    { id: 'P1', title: 'Line Operator', department_id: 'D1' },
+    { id: 'P2', title: 'Technician', department_id: 'D2' },
+    { id: 'P3', title: 'Supervisor', department_id: 'D1' }
+  ],
+  employees: [
+    { id: 'E1', employee_code: 'EMP001', name: 'Rajesh Kumar', email: 'rajesh@factory.com', department: 'Production', position: 'Line Operator', location: 'Main Factory', salary_type: 'MONTHLY', monthly_salary: 25000, joiningDate: '2023-01-15' },
+    { id: 'E2', employee_code: 'EMP002', name: 'Amit Singh', email: 'amit@factory.com', department: 'Maintenance', position: 'Technician', location: 'West Outlet', salary_type: 'DAILY', daily_rate: 800, joiningDate: '2023-05-20' },
+    { id: 'E3', employee_code: 'EMP003', name: 'Sunita Devi', email: 'sunita@factory.com', department: 'Production', position: 'Supervisor', location: 'Main Factory', salary_type: 'HOURLY', hourly_rate: 150, joiningDate: '2023-03-10' }
+  ],
   attendance: [],
-  payslips: [],
+  payroll: [
+    { id: 'PAY1', employee_id: 'E1', month: 'December', year: 2025, total_hours: 176, total_days: 22, gross_salary: 25000, generated_at: '2025-12-31', status: 'paid' }
+  ],
 
-  login: (role, userId, password) => {
-    if (role === 'admin') {
-      if (userId === 'admin' && password === 'admin123') {
-        set({ auth: { isAuthenticated: true, role: 'admin', userId: 'admin' } });
-        return true;
-      }
-      return false;
-    } else {
-      const employee = get().employees.find(e => e.id === userId && e.password === password);
-      if (employee) {
-        set({ auth: { isAuthenticated: true, role: 'employee', userId: employee.id } });
-        return true;
-      }
-      return false;
+  login: (role, code) => {
+    if (role === 'admin' && code === 'admin') {
+      set({ user: { role: 'admin', id: 'admin' } });
+      return true;
     }
+    const emp = get().employees.find(e => e.employee_code === code);
+    if (emp && role === 'employee') {
+      set({ user: { role: 'employee', id: emp.id } });
+      return true;
+    }
+    return false;
   },
+  logout: () => set({ user: null }),
+  addEmployee: (emp) => set(state => ({
+    employees: [...state.employees, { ...emp, id: `E${state.employees.length + 1}` }]
+  })),
+  generatePayroll: (month, year) => {
+    // Mock generation logic
+    const newRecords = get().employees.map(emp => {
+      let salary = 0;
+      if (emp.salary_type === 'MONTHLY') salary = emp.monthly_salary || 0;
+      else if (emp.salary_type === 'DAILY') salary = (emp.daily_rate || 0) * 22;
+      else salary = (emp.hourly_rate || 0) * 176;
 
-  logout: () => set({ auth: { isAuthenticated: false, role: null, userId: null } }),
-
-  addEmployee: (data) => {
-    const newId = `EMP${100 + get().employees.length + 1}`;
-    set({ employees: [...get().employees, { ...data, id: newId, password: 'pass' + newId }] });
-  },
-
-  uploadAttendance: (records) => {
-    set({ attendance: [...get().attendance, ...records] });
-  },
-
-  generatePayslips: (month, year) => {
-    const employees = get().employees;
-    const atts = get().attendance.filter(a => a.month === month && a.year === year);
-    let generated = 0;
-    const newSlips: Payslip[] = [];
-
-    atts.forEach(att => {
-      const emp = employees.find(e => e.id === att.employeeId);
-      if (!emp) return;
-
-      let gross = 0;
-      if (emp.salaryBasis === 'Monthly') {
-        gross = emp.rate;
-      } else if (emp.salaryBasis === 'Daily') {
-        gross = emp.rate * att.daysPresent;
-      } else if (emp.salaryBasis === 'Hourly') {
-        gross = emp.rate * (att.hoursWorked || 0);
-      }
-
-      const slip: Payslip = {
-        id: `PS${Date.now()}${att.employeeId}`,
-        employeeId: att.employeeId,
-        month, year,
-        generatedDate: new Date().toISOString().split('T')[0],
-        basis: emp.salaryBasis,
-        rate: emp.rate,
-        daysPresent: att.daysPresent,
-        hoursWorked: att.hoursWorked,
-        grossSalary: gross,
-        deductions: emp.salaryBasis === 'Monthly' ? (att.daysAbsent * (emp.rate / 22)) : 0,
-        netSalary: gross - (emp.salaryBasis === 'Monthly' ? (att.daysAbsent * (emp.rate / 22)) : 0),
-        status: 'generated',
+      return {
+        id: `PAY-${Date.now()}-${emp.id}`,
+        employee_id: emp.id,
+        month,
+        year,
+        total_hours: 176,
+        total_days: 22,
+        gross_salary: salary,
+        generated_at: new Date().toISOString(),
+        status: 'generated' as const
       };
-      newSlips.push(slip);
-      generated++;
     });
-
-    set({ payslips: [...get().payslips, ...newSlips] });
-    return generated;
-  },
-
-  getEmployeePayslips: (id) => get().payslips.filter(p => p.employeeId === id),
-  getEmployeeById: (id) => get().employees.find(e => e.id === id),
-  markPayslipDownloaded: (id) => set({
-    payslips: get().payslips.map(p => p.id === id ? { ...p, status: 'downloaded' } : p)
-  }),
+    set(state => ({ payroll: [...state.payroll, ...newRecords] }));
+  }
 }));

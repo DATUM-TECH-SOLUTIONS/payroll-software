@@ -1,0 +1,197 @@
+You are a senior full‑stack engineer.
+
+Build a complete Payroll Application for a factory company.
+This is a DEMO application meant to be shown to a factory owner, so UI must look professional and data-driven.
+
+The system must be split into TWO SEPARATE PROJECTS:
+1) Frontend (React) – deployable on Vercel
+2) Backend (Node.js + Express) – deployable on Render
+Use PostgreSQL as database.
+
+========================
+BUSINESS CONTEXT
+========================
+This factory has:
+- Multiple outlets (locations)
+- Multiple departments
+- Multiple positions
+- A face-recognition attendance system already exists
+
+Attendance data is assumed to already exist in a database, but its structure is unknown.
+So design a FLEXIBLE attendance table that can accept external attendance data later.
+
+========================
+EMPLOYEE TYPES
+========================
+There are ONLY 3 employee salary types:
+1) Hourly-based employees
+2) Daily-based employees
+3) Monthly-based employees
+
+IMPORTANT:
+- ALL salaries are generated MONTHLY
+- There is NO annual salary concept
+
+========================
+ROLES
+========================
+1) Admin
+2) Employee
+
+========================
+ADMIN REQUIREMENTS
+========================
+Admin Dashboard must be VISUAL and DATA-DRIVEN (charts, cards).
+
+Admin can:
+- Login
+- Add / edit employees
+- Add departments
+- Add positions
+- Add factory outlets (locations)
+- Upload attendance CSV (optional demo feature)
+- Generate monthly payroll
+- View analytics:
+  - Daily salary cost
+  - Monthly salary cost
+  - Yearly salary cost
+  - Employee count by type
+  - Department-wise salary summary
+
+========================
+EMPLOYEE REQUIREMENTS
+========================
+Employee can:
+- Login using employee ID + password
+- View personal profile
+- View department, position, outlet
+- View monthly payslips
+- Download payslip (PDF not mandatory, JSON is fine)
+
+========================
+TECH STACK (MANDATORY)
+========================
+Frontend:
+- React
+- Vite
+- Tailwind CSS
+- Chart.js or Recharts
+- Axios
+- Must be Vercel-deployable
+
+Backend:
+- Node.js
+- Express
+- PostgreSQL
+- Sequelize or Prisma ORM
+- JWT Authentication
+- Must be Render-deployable
+
+========================
+DATABASE DESIGN
+========================
+Create PostgreSQL schema with these tables:
+
+- users
+  id, email, password, role (admin/employee)
+
+- outlets
+  id, name, location
+
+- departments
+  id, name
+
+- positions
+  id, title, department_id
+
+- employees
+  id, employee_code
+  name
+  salary_type (HOURLY | DAILY | MONTHLY)
+  hourly_rate
+  daily_rate
+  monthly_salary
+  department_id
+  position_id
+  outlet_id
+  user_id
+
+- attendance
+  id
+  employee_id
+  date
+  check_in_time
+  check_out_time
+  hours_worked
+  source (FACE_RECOGNITION | CSV | MANUAL)
+
+- payroll
+  id
+  employee_id
+  month
+  year
+  total_hours
+  total_days
+  gross_salary
+  generated_at
+
+========================
+SEED DATA
+========================
+Insert RANDOM DEMO DATA:
+- 1 admin user
+- At least 10 employees
+- Mix of hourly, daily, monthly employees
+- 3 departments
+- 2 outlets
+- 1 month of attendance data
+- Generated payroll records
+
+========================
+BACKEND REQUIREMENTS
+========================
+Create REST APIs:
+- POST /auth/login
+- POST /employees
+- GET /employees
+- POST /attendance/upload
+- POST /payroll/generate
+- GET /payroll/:employeeId
+- GET /dashboard/summary
+
+Use environment variables for DB and JWT.
+
+========================
+FRONTEND REQUIREMENTS
+========================
+Pages:
+- Login page
+- Admin dashboard (charts + tables)
+- Employee dashboard
+- Employee profile
+- Payslip list
+
+Frontend must consume backend APIs.
+
+========================
+DELIVERY FORMAT
+========================
+1) Create TWO folders:
+   - frontend/
+   - backend/
+
+2) Provide:
+   - README for frontend (Vercel deploy steps)
+   - README for backend (Render deploy steps)
+   - .env.example files
+   - SQL schema
+   - Seed script
+
+3) Code must be clean, modular, and demo-ready.
+
+========================
+IMPORTANT
+========================
+DO NOT deploy anything.
+ONLY generate the full project code and setup instructions.
+This project will later be downloaded and deployed manually.
