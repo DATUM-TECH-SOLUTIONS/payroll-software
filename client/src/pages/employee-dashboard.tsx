@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
   User, Mail, MapPin, Briefcase, Calendar, FileText, 
@@ -12,16 +12,21 @@ import { useLocation } from 'wouter';
 import { format } from 'date-fns';
 
 export default function EmployeeDashboard() {
-  const { user, employees, payroll, logout } = useAppStore();
+  const { user, employees, payroll, fetchDashboardData, logout } = useAppStore();
   const [, navigate] = useLocation();
 
-  if (!user || user.role !== 'employee') {
-    navigate('/');
-    return null;
-  }
+  useEffect(() => {
+    if (!user || user.role !== 'employee') {
+      navigate('/');
+    } else {
+      fetchDashboardData();
+    }
+  }, [user]);
+
+  if (!user || !employees.length) return <div className="h-screen flex items-center justify-center font-bold text-slate-400 animate-pulse">Initializing Portal...</div>;
 
   const employee = employees.find(e => e.id === user.id);
-  const myPayslips = payroll.filter(p => p.employee_id === user.id);
+  const myPayslips = payroll;
 
   if (!employee) return null;
 

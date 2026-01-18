@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Users, Calendar, DollarSign, TrendingUp, MapPin, 
-  Download, Upload, FileText, LayoutDashboard, LogOut, Menu, X, Factory, Activity, ChevronRight, Plus
+  Download, Upload, FileText, LayoutDashboard, LogOut, Menu, X, Factory, Activity, ChevronRight, Plus, User as UserIcon
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -75,7 +75,7 @@ export default function AdminDashboard() {
               </p>
             </div>
             <div className="w-10 h-10 rounded-full bg-slate-100 border-2 border-white shadow-sm flex items-center justify-center">
-              <User className="w-5 h-5 text-slate-400" />
+              <UserIcon className="w-5 h-5 text-slate-400" />
             </div>
           </div>
         </header>

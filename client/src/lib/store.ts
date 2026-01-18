@@ -12,6 +12,7 @@ interface AppState {
   // Dashboard Data
   summary: any;
   employees: any[];
+  payroll: any[];
   fetchDashboardData: () => Promise<void>;
 }
 
@@ -21,6 +22,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   error: null,
   summary: null,
   employees: [],
+  payroll: [],
 
   login: async (role, identifier, password) => {
     set({ loading: true, error: null });
@@ -34,16 +36,17 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
-  logout: () => set({ user: null, summary: null, employees: [] }),
+  logout: () => set({ user: null, summary: null, employees: [], payroll: [] }),
 
   fetchDashboardData: async () => {
     set({ loading: true });
     try {
-      const [summary, employeesList] = await Promise.all([
+      const [summary, employeesList, payrollList] = await Promise.all([
         payrollService.getDashboardSummary(),
-        payrollService.getEmployees()
+        payrollService.getEmployees(),
+        payrollService.getPayslips(get().user?.id || '')
       ]);
-      set({ summary, employees: employeesList, loading: false });
+      set({ summary, employees: employeesList, payroll: payrollList, loading: false });
     } catch (err) {
       set({ loading: false });
     }
