@@ -87,7 +87,7 @@ export default function EmployeeDashboard() {
                   <MapPin className="w-4 h-4 text-blue-500" /> {employee.location}
                 </div>
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                  <Calendar className="w-4 h-4 text-indigo-500" /> Joined {format(new Date(employee.joiningDate), 'MMMM yyyy')}
+                  <Calendar className="w-4 h-4 text-indigo-500" /> Joined {employee.joining_date ? format(new Date(employee.joining_date), 'MMMM yyyy') : 'N/A'}
                 </div>
               </div>
             </div>
