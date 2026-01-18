@@ -90,6 +90,9 @@ export const attendance = [
 ];
 
 export const payroll = [
-  { id: 'PAY1', employee_id: 'E1', month: 'November', year: 2025, total_hours: 180, total_days: 20, gross_salary: 35000, generated_at: '2025-11-30T10:00:00Z', status: 'paid' },
-  { id: 'PAY2', employee_id: 'E2', month: 'November', year: 2025, total_hours: 160, total_days: 20, gross_salary: 24000, generated_at: '2025-11-30T10:05:00Z', status: 'paid' }
+  { id: 'PAY1', employee_id: 'E1', month: 'December', year: 2025, total_hours: 180, total_days: 22, gross_salary: 35000, generated_at: '2025-12-31T10:00:00Z', status: 'paid' },
+  { id: 'PAY2', employee_id: 'E1', month: 'November', year: 2025, total_hours: 180, total_days: 20, gross_salary: 35000, generated_at: '2025-11-30T10:00:00Z', status: 'paid' },
+  { id: 'PAY3', employee_id: 'E1', month: 'October', year: 2025, total_hours: 180, total_days: 21, gross_salary: 35000, generated_at: '2025-10-31T10:00:00Z', status: 'paid' },
+  { id: 'PAY4', employee_id: 'E2', month: 'December', year: 2025, total_hours: 160, total_days: 20, gross_salary: 24000, generated_at: '2025-12-31T10:05:00Z', status: 'paid' },
+  { id: 'PAY5', employee_id: 'E3', month: 'December', year: 2025, total_hours: 176, total_days: 22, gross_salary: 31680, generated_at: '2025-12-31T10:10:00Z', status: 'paid' }
 ];
